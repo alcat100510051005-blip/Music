@@ -321,7 +321,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="cgrid" style="margin-top:0">
    <div class="crow" style="border-top:0"><h3>程度</h3><div class="lv" id="slv"></div></div>
    <div class="crow"><h3>小節數</h3><div class="chips big"><label class="chip"><input type="radio" name="sBars" id="sb_1" value="1"><span>1 小節</span></label><label class="chip"><input type="radio" name="sBars" id="sb_2" value="2"><span>2 小節</span></label><label class="chip"><input type="radio" name="sBars" id="sb_4" value="4"><span>4 小節</span></label></div></div>
-   <div class="crow"><h3>調性</h3><div class="chips" id="sKeys"></div></div>
+   <div class="crow"><h3>調性</h3><div><div class="chips" id="sKeys"></div><div class="f" style="margin-top:12px"><input type="checkbox" class="sw" id="sAton"><label for="sAton">非調性旋律（無調號、半音自由進行；勾選後不使用上面的調）</label></div></div></div>
    <div class="crow"><h3>拍號</h3><div class="chips" id="sMeters"></div></div>
    <div class="crow"><h3>旋律</h3><div class="opts2">
      <div class="f"><label for="sLeap">音程跳動</label><select id="sLeap"><option value="1">級進與三度</option><option value="2">含四、五度跳進</option><option value="3">含六度以上大跳</option></select></div>
@@ -1040,7 +1040,7 @@ const SLEVELS=[
  {n:'高中音樂班',d:'C、G、F 大調與 a 小調，級進為主',keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
  {n:'術科檢定',d:'兩個升降記號內，含 6/8 與四五度跳進',keys:['C','G','D','F','Bb','Am','Em','Dm'],meters:SMETERS.slice(),leap:2,rhy:2,chrom:false,bars:4},
  {n:'大學主修',d:'四個升降記號內，大跳與變化音',keys:SKEYS.map(k=>k.spec),meters:SMETERS.slice(),leap:3,rhy:2,chrom:true,bars:4}];
-let SS={tol:'normal',oct:true,micMetro:false,keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2,clef:'treble',give:'chord',sol:'mov',inst:'piano',bpm:72};
+let SS={atonal:false,tol:'normal',oct:true,micMetro:false,keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2,clef:'treble',give:'chord',sol:'mov',inst:'piano',bpm:72};
 let STS={n:0,ok:0,streak:0};
 const SRANGE={treble:[57,77],bass:[40,62]};
 const MCELL=[[1,'q',1],[1,'8 8',1],[2,'h',1],[2,'qd 8',2],[1,'8d 16',2],[1,'16 16 8',2],[1,'8 16 16',2],[1,'16 16 16 16',2],
@@ -1067,7 +1067,22 @@ function sRhythmBar(meter,last){
  if(last)out.push(MCELL.find(x=>x.str===endStr));
  return out;
 }
+function genAtonal(){
+ const k={spec:'C',n:'非調性',minor:0},K={sig:{0:0,1:0,2:0,3:0,4:0,5:0,6:0},tm:null},meter=rand(SS.meters.length?SS.meters:['4/4']),[lo,hi]=SRANGE[SS.clef];
+ const bars=[];for(let b=0;b<SS.bars;b++){const cells=sRhythmBar(meter,b===SS.bars-1),ns=[];cells.forEach((c,ci)=>c.notes.forEach(n=>ns.push({...n,bk:b+'-'+ci})));bars.push(ns)}
+ const all=bars.flat(),ivs=SS.leap===1?[1,2,3,4]:SS.leap===2?[1,2,3,4,5,6,7]:[1,2,3,4,5,6,7,8,9,10,11,12];
+ const SHL=[0,0,1,1,2,3,3,4,4,5,5,6],SHA=[0,1,0,1,0,0,1,0,1,0,1,0],FLL=[0,1,1,2,2,3,4,4,5,5,6,6],FLA=[0,-1,0,-1,0,0,-1,0,-1,0,-1,0];
+ const spellM=(m,up)=>{const pc=((m%12)+12)%12,o=Math.floor(m/12)-1,l=up?SHL[pc]:FLL[pc],a=up?SHA[pc]:FLA[pc];return {l,a,o,m}};
+ let m=lo+4+(Math.random()*Math.max(1,hi-lo-8)|0),prev=null;
+ all.forEach((n,i)=>{
+  if(i){let c=[];ivs.forEach(v=>[1,-1].forEach(d=>{const x=m+d*v;if(x>=lo&&x<=hi&&x!==prev)c.push({v:x,w:1/(1+v*.25)})}));const x=pickW(c);prev=m;n.up=x>m;m=x}
+  else n.up=Math.random()<.5;
+  Object.assign(n,spellM(m,n.up),{dg:0,alt:0});
+ });
+ return {k,K,meter,bars,atonal:true};
+}
 function genS(){
+ if(SS.atonal)return genAtonal();
  const k=SKI[rand(SS.keys.length?SS.keys:['C'])],meter=rand(SS.meters.length?SS.meters:['4/4']),K=keyInfo(k,SS.clef),[lo,hi]=SRANGE[SS.clef];
  const bars=[];for(let b=0;b<SS.bars;b++){const cells=sRhythmBar(meter,b===SS.bars-1),ns=[];cells.forEach((c,ci)=>c.notes.forEach(n=>ns.push({...n,bk:b+'-'+ci})));bars.push(ns)}
  const all=bars.flat(),N=all.length,inR=d=>{const m=K.deg(d).m;return m>=lo&&m<=hi};
@@ -1099,7 +1114,7 @@ function genS(){
 }
 const MOV=['do','re','mi','fa','sol','la','si'],FIX=['do','re','mi','fa','sol','la','si'];
 function solName(q,n){
- if(SS.sol==='fix')return (n.a>0?'♯':n.a<0?'♭':'')+FIX[n.l];
+ if(SS.sol==='fix'||q.atonal)return (n.a>0?'♯':n.a<0?'♭':'')+FIX[n.l];
  const r=((n.dg%7)+7)%7,base=MOV[q.k.minor?(r+5)%7:r];return (n.alt?'♯':'')+base;
 }
 function renderS(el,q,show){
@@ -1145,7 +1160,8 @@ function playS(q,o){
 }
 function giveS(q){
  stopAll();const a=ac(),t=a.currentTime+.08,name=SS.inst==='rand'?'piano':SS.inst,tm=q.K.tm,third=q.k.minor?3:4,first=q.bars[0][0].m;
- if(SS.give==='chord'){[tm,tm+third,tm+7].forEach(m=>inst(name,m,t,1.3,.6));inst(name,first,t+1.6,1.1)}
+ if(q.atonal)inst(name,first,t,1.4);
+ else if(SS.give==='chord'){[tm,tm+third,tm+7].forEach(m=>inst(name,m,t,1.3,.6));inst(name,first,t+1.6,1.1)}
  else if(SS.give==='tonic')inst(name,tm,t,1.4);
  else inst(name,first,t,1.4);
 }
@@ -1155,7 +1171,7 @@ function newS(){
  if(sc&&sc.retry){sc.retry=false;sc.done=false}
  else{const q=genS();if(!q){$('sfb').textContent='這個設定產生不出旋律，請多選幾個調或換譜號。';return}sc={q,done:false};sqno++}
  const q=sc.q;sc.checked=false;
- $('sqn').textContent=sqno;$('sKeyL').textContent=q.k.n;
+ $('sqn').textContent=sqno;$('sKeyL').textContent=q.k.n+(q.atonal?'（只給第一個音）':'');
  $('sMeta').textContent=`${q.meter}・${q.meter==='6/8'?'♩.':'♩'} = ${SS.bpm}・${SS.clef==='treble'?'高音譜號':'低音譜號'}`;
  safeS($('sScore'),q,false);
  $('sRateW').hidden=true;$('sRes').hidden=true;lastRun=null;if(micRun){micRun.stream.getTracks().forEach(t=>t.stop());micRun=null;$('sMic').disabled=false}$('sfb').textContent='';$('sfb').className='fb';$('sNext').hidden=true;
@@ -1263,7 +1279,7 @@ $('sInst').innerHTML=INSTS.slice(0,8).map(([k,n])=>`<option value="${k}">${n}</o
 const skid=s=>'sk_'+s.replace('#','s');
 function syncS(){
  $('sb_'+SS.bars).checked=true;SKEYS.forEach(k=>$(skid(k.spec)).checked=SS.keys.includes(k.spec));SMETERS.forEach((m,i)=>$('sm'+i).checked=SS.meters.includes(m));
- $('sTol').value=SS.tol||'normal';$('sOct').checked=SS.oct!==false;$('sMicMetro').checked=!!SS.micMetro;$('sLeap').value=SS.leap;$('sRhy').value=SS.rhy;$('sChrom').checked=SS.chrom;$('sClef').value=SS.clef;$('sGive').value=SS.give;$('sSol').value=SS.sol;$('sInst').value=SS.inst==='rand'?'piano':SS.inst;$('sBpm').value=SS.bpm;$('sBpmV').textContent=SS.bpm;
+ $('sAton').checked=!!SS.atonal;$('sKeys').style.opacity=SS.atonal?.4:1;$('sTol').value=SS.tol||'normal';$('sOct').checked=SS.oct!==false;$('sMicMetro').checked=!!SS.micMetro;$('sLeap').value=SS.leap;$('sRhy').value=SS.rhy;$('sChrom').checked=SS.chrom;$('sClef').value=SS.clef;$('sGive').value=SS.give;$('sSol').value=SS.sol;$('sInst').value=SS.inst==='rand'?'piano':SS.inst;$('sBpm').value=SS.bpm;$('sBpmV').textContent=SS.bpm;
  SLEVELS.forEach((l,i)=>$('slv'+i).setAttribute('aria-pressed',String(l.keys.join()===SS.keys.join()&&l.meters.join()===SS.meters.join()&&l.leap===SS.leap&&l.rhy===SS.rhy&&l.chrom===SS.chrom&&l.bars===SS.bars)));
 }
 const sChanged=regen=>{syncS();store.set();if(regen){sc=null;newS()}};
@@ -1271,6 +1287,7 @@ $('slv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=SLE
 document.querySelectorAll('[name=sBars]').forEach(r=>r.onchange=()=>{SS.bars=+r.value;sChanged(true)});
 $('sKeys').onchange=e=>{const v=SKEYS.map(k=>k.spec).filter(s=>$(skid(s)).checked);if(!v.length){e.target.checked=true;return}SS.keys=v;sChanged(true)};
 $('sMeters').onchange=e=>{const v=SMETERS.filter((m,i)=>$('sm'+i).checked);if(!v.length){e.target.checked=true;return}SS.meters=v;sChanged(true)};
+$('sAton').onchange=()=>{SS.atonal=$('sAton').checked;sChanged(true)};
 $('sLeap').onchange=()=>{SS.leap=+$('sLeap').value;sChanged(true)};
 $('sRhy').onchange=()=>{SS.rhy=+$('sRhy').value;sChanged(true)};
 $('sChrom').onchange=()=>{SS.chrom=$('sChrom').checked;sChanged(true)};
