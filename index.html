@@ -366,8 +366,23 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 .topts button.it{font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic}
 .topts button.ok{background:var(--gold);color:#1d1608;border-color:var(--gold)}
 .topts button.no{border-color:var(--bad);color:var(--bad)}
-.tinfo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
-.tinfo b{font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic;color:var(--gold2)}
+.tinfo{margin-top:16px;display:grid;gap:12px}
+.tans{border:2px solid var(--gold);border-radius:16px;padding:16px 18px;background:linear-gradient(#174451,#0f3540)}
+.tmine{border:1px solid var(--bad);border-radius:14px;padding:12px 16px;background:#ef8b7d12}
+.tans .lab,.tmine .lab{font-size:14px;font-weight:700;color:var(--gold2)}
+.tmine .lab{color:var(--bad)}
+.tans .tt{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:clamp(30px,8vw,40px);line-height:1.15;color:var(--gold2);margin-top:2px}
+.tmine .tt{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;text-decoration:line-through;text-decoration-color:var(--bad);opacity:.9}
+.tt.zh{font-family:"Noto Serif TC",serif!important;font-style:normal!important}
+.tans .mm{font-family:"Noto Serif TC",serif;font-size:21px;margin-top:4px}
+.tmine .mm{font-size:16px;color:var(--mute)}
+.spk{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:38px;padding:4px 14px;font-size:14px;border-color:var(--gold);color:var(--gold2)}
+.tmine .spk{border-color:var(--line);color:var(--mute)}
+.tcard .spk{color:#6b5323;border-color:#b79856;margin-top:14px}
+.topts button.dim{opacity:.4}
+.rk{display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.rk .n{font-family:"Cormorant Garamond",serif;color:var(--mute)}.rk b{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:21px}.rk .d{color:var(--mute);font-size:14px}
+.rk.a b,.rk.a .n{color:var(--gold2)}.rk.m b{color:var(--bad);text-decoration:line-through}
 </style>
 <section class="band console" id="tCon" aria-label="術語題目設定" hidden>
  <div class="wrap">
@@ -378,6 +393,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
    <div class="crow"><h3>範圍</h3><div class="opts2">
      <div class="f"><label for="tLvl">難度</label><select id="tLvl"><option value="1">基礎（常用）</option><option value="2">進階（含較少見）</option><option value="3">全部（含德、法文）</option></select></div>
      <div class="f"><input type="checkbox" class="sw" id="tRev"><label for="tRev" id="tRevL">只複習答錯過的</label></div>
+     <div class="f"><input type="checkbox" class="sw" id="tSay"><label for="tSay">答完自動唸出正確答案</label></div>
      <div class="f"><button id="tClr" style="min-height:40px">清除錯題紀錄</button></div>
    </div></div>
   </div>
@@ -1506,7 +1522,7 @@ const TLEVELS=[
  {n:'高中音樂班',d:'常用義大利文術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
  {n:'術科檢定',d:'加入較少見的術語與裝飾音',lvl:2,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
  {n:'大學主修',d:'全部，含德、法文術語',lvl:3,cats:TCATS.map(c=>c[0]),types:['t2m','m2t','sym','spd']}];
-let STM={lvl:1,cats:TLEVELS[0].cats.slice(),types:['t2m','m2t','sym','spd'],rev:false};
+let STM={say:true,lvl:1,cats:TLEVELS[0].cats.slice(),types:['t2m','m2t','sym','spd'],rev:false};
 let STT={n:0,ok:0,streak:0,wrong:{}};
 const badSym=new Set();
 function drawSym(el,k){
@@ -1577,7 +1593,7 @@ function newT(){
  $('tMeta').textContent=(TTYPES.find(x=>x[0]===q.ty)||[,''])[1]+(q.ans.cat?'・'+TCATS.find(c=>c[0]===q.ans.cat)[1]:'');
  $('tfb').textContent='';$('tfb').className='fb';$('tInfo').hidden=true;$('tNext').hidden=true;
  const Q=$('tQ'),it=q.ty==='m2t'||q.ty==='spd';
- if(q.ty==='t2m')Q.innerHTML=`<p class="ask">這個術語的意思是？</p><div class="big"></div>`,Q.querySelector('.big').textContent=q.ans.t;
+ if(q.ty==='t2m'){Q.innerHTML=`<p class="ask">這個術語的意思是？</p><div class="big"></div>${spkBtn(q.ans,'聽發音')}`;Q.querySelector('.big').textContent=q.ans.t;Q.querySelector('.spk')?.addEventListener('click',()=>say(q.ans))}
  else if(q.ty==='m2t')Q.innerHTML=`<p class="ask">哪一個術語是這個意思？</p><div class="big zh"></div>`,Q.querySelector('.big').textContent=q.ans.m;
  else if(q.ty==='spd')Q.innerHTML=`<p class="ask">下面哪一個速度術語${q.fast?'最快':'最慢'}？</p><div class="big zh">${q.fast?'找出最快的':'找出最慢的'}</div>`;
  else{Q.innerHTML='<p class="ask">這是什麼記號？</p><div class="sym"></div>';
@@ -1586,15 +1602,43 @@ function newT(){
  $('tOpts').querySelectorAll('button').forEach((b,i)=>{const o=q.opts[i];b.textContent=q.ty==='t2m'?o.m:q.ty==='sym'?o.n:o.t});
 }
 function setTStats(){if(S.sec==='term'){$('sN').textContent=STT.n;$('sR').textContent=STT.n?Math.round(STT.ok/STT.n*100)+'%':'–';$('sS').textContent=STT.streak}$('tRevL').textContent=`只複習答錯過的（${Object.keys(STT.wrong).length} 題）`;store.set()}
+const SPK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+function speechOf(x){
+ if(!x)return null;let t=x.t||'',lang='it-IT';
+ if(!x.t){const m=(x.n||'').match(/（([A-Za-z][A-Za-z .]*)）/);if(!m)return null;t=m[1]}
+ if(t.includes('（德）'))lang='de-DE';if(t.includes('（法）'))lang='fr-FR';t=t.replace(/（.*?）/g,'');
+ const dm=t.match(/^[a-z]{1,4} \(([^)]+)\)$/);t=dm?dm[1]:t.replace(/\s*\(.*?\)/g,'');
+ t=t.replace(/D\.C\./g,'Da capo').replace(/D\.S\./g,'Dal segno').trim();return t?{t,lang}:null;
+}
+function say(x){
+ const sp=speechOf(x);if(!sp||!('speechSynthesis' in window))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sp.t);u.lang=sp.lang;u.rate=.8;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(sp.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+const spkBtn=(x,label)=>speechOf(x)?`<button class="spk" type="button" aria-label="${label||'唸出發音'}">${SPK}<span>${label||'發音'}</span></button>`:'';
 $('tOpts').onclick=e=>{const b=e.target.closest('button');if(!b||tc.done)return;const q=tc,o=q.opts[+b.dataset.i],ok=o===q.ans;q.done=true;
  STT.n++;if(ok){STT.ok++;STT.streak++;if(STT.wrong[q.ans.id]&&--STT.wrong[q.ans.id]<=0)delete STT.wrong[q.ans.id]}else{STT.streak=0;q.retry=true;STT.wrong[q.ans.id]=(STT.wrong[q.ans.id]||0)+1}
  setTStats();
- $('tOpts').querySelectorAll('button')[q.opts.indexOf(q.ans)].classList.add('ok');if(!ok)b.classList.add('no');
- const f=$('tfb');f.textContent=ok?'答對了！':'不對，等一下會再考一次，這題也會加入錯題複習。';f.className='fb '+(ok?'g':'x');
- const I=$('tInfo');I.hidden=false;
- if(q.ty==='sym')I.innerHTML=`<div><span style="color:var(--gold2);font-weight:700"></span>：<span></span></div>`,I.querySelector('span').textContent=q.ans.n,I.querySelectorAll('span')[1].textContent=q.ans.m;
- else if(q.ty==='spd')I.innerHTML=q.opts.slice().sort((a,b)=>a.r-b.r).map(x=>`<div><b></b>　<span></span></div>`).join(''),q.opts.slice().sort((a,b)=>a.r-b.r).forEach((x,i)=>{const d=I.children[i];d.querySelector('b').textContent=x.t;d.querySelector('span').textContent=x.m}),I.insertAdjacentHTML('afterbegin','<p class="leg" style="margin:0 0 6px">由慢到快：</p>');
- else{const show=q.ty==='t2m'?[q.ans,...(ok?[]:[o])]:[q.ans,...(ok?[]:[o])];I.innerHTML=show.map(()=>`<div><b></b>　<span></span></div>`).join('');show.forEach((x,i)=>{I.children[i].querySelector('b').textContent=x.t;I.children[i].querySelector('span').textContent=x.m})}
+ const bs=$('tOpts').querySelectorAll('button'),ai=q.opts.indexOf(q.ans);bs.forEach((x,i)=>{if(i===ai)x.classList.add('ok');else if(x===b)x.classList.add('no');else if(!ok)x.classList.add('dim')});
+ const f=$('tfb');f.textContent=ok?'答對了！':'答錯了，看下面的詳解。這題等一下會再考一次，也會收進錯題複習。';f.className='fb '+(ok?'g':'x');
+ const I=$('tInfo');I.hidden=false;I.innerHTML='';
+ const card=(x,lab,cls)=>{const d=document.createElement('div');d.className=cls;
+  d.innerHTML=`<div class="lab"></div><div class="tt"></div><div class="mm"></div>${spkBtn(x)}`;
+  d.querySelector('.lab').textContent=lab;d.querySelector('.tt').textContent=x.t||x.n;d.querySelector('.mm').textContent=x.m;
+  if(!x.t)d.querySelector('.tt').classList.add('zh');
+  d.querySelector('.spk')?.addEventListener('click',()=>say(x));I.appendChild(d)};
+ if(q.ty==='spd'){
+  const d=document.createElement('div');d.className='tans';d.innerHTML=`<div class="lab">${q.fast?'最快':'最慢'}的是</div><div class="tt"></div><div class="mm"></div>${spkBtn(q.ans)}<div class="rank"><div class="lab" style="margin-top:12px">由慢到快</div></div>`;
+  d.querySelector('.tt').textContent=q.ans.t;d.querySelector('.mm').textContent=q.ans.m;d.querySelector('.spk')?.addEventListener('click',()=>say(q.ans));
+  q.opts.slice().sort((a,b)=>a.r-b.r).forEach((x,i)=>{const r=document.createElement('div');r.className='rk'+(x===q.ans?' a':x===o&&!ok?' m':'');r.innerHTML=`<span class="n">${i+1}</span><b></b><span class="d"></span>`;r.querySelector('b').textContent=x.t;r.querySelector('.d').textContent=x.m;d.querySelector('.rank').appendChild(r)});
+  I.appendChild(d);
+ }else{
+  card(q.ans,ok?'正確答案':'正確答案是','tans');
+  if(!ok)card(o,'你選的是','tmine');
+ }
+ if(STM.say!==false)say(q.ans);
+ if(!ok)I.scrollIntoView({behavior:'smooth',block:'nearest'});
  const n=$('tNext');n.hidden=false;n.textContent=ok?'下一題':'再挑戰同一題';n.focus({preventScroll:true})};
 $('tNext').onclick=newT;$('tSkip').onclick=()=>{if(tc)tc.retry=false;newT()};
 $('tlv').innerHTML=TLEVELS.map((l,i)=>`<button id="tlv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
@@ -1602,7 +1646,7 @@ $('tTypes').innerHTML=TTYPES.map(([k,n])=>`<label class="chip"><input type="chec
 $('tCats').innerHTML=TCATS.map(([k,n])=>`<label class="chip"><input type="checkbox" id="tc_${k}" value="${k}"><span>${n}</span></label>`).join('');
 function syncT(){
  TTYPES.forEach(([k])=>$('tt_'+k).checked=STM.types.includes(k));TCATS.forEach(([k])=>$('tc_'+k).checked=STM.cats.includes(k));
- $('tLvl').value=STM.lvl;$('tRev').checked=STM.rev;
+ $('tLvl').value=STM.lvl;$('tSay').checked=STM.say!==false;$('tRev').checked=STM.rev;
  TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed',String(l.lvl===STM.lvl&&l.cats.join()===STM.cats.join()&&l.types.join()===STM.types.join())));
  $('tRevL').textContent=`只複習答錯過的（${Object.keys(STT.wrong).length} 題）`;
 }
@@ -1611,6 +1655,7 @@ $('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=TLE
 $('tTypes').onchange=e=>{const v=TTYPES.map(x=>x[0]).filter(k=>$('tt_'+k).checked);if(!v.length){e.target.checked=true;return}STM.types=v;tChanged()};
 $('tCats').onchange=e=>{const v=TCATS.map(x=>x[0]).filter(k=>$('tc_'+k).checked);if(!v.length){e.target.checked=true;return}STM.cats=v;tChanged()};
 $('tLvl').onchange=()=>{STM.lvl=+$('tLvl').value;tChanged()};
+$('tSay').onchange=()=>{STM.say=$('tSay').checked;store.set()};
 $('tRev').onchange=()=>{STM.rev=$('tRev').checked;tChanged()};
 $('tClr').onclick=()=>{STT.wrong={};STM.rev=false;tChanged();setTStats()};
 
