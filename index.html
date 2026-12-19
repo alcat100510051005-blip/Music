@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音樂班聽力挑戰</title>
-<meta name="claude:search" content="給音樂班高中與大學程度使用的進階節奏訓練遊戲。包含節奏、音程、和弦、視唱四種挑戰。視唱可設定 1、2、4 小節與調性拍號，給音後跟節拍器唱再對答案。和弦部分有分解和弦與和聲題型，九種三和弦與七和弦及轉位，可選名稱或在鍵盤按出組成音。音程部分辨認旋律上行、下行與和聲音程（含複音程），可切換鋼琴、弦樂、長笛、單簧管、銅管、管風琴、吉他等合成音色。節奏部分上方是設定台：選玩法（節奏聽寫、節奏打擊、節奏找錯）、程度、拍號（含 6/8、9/8、12/8、5/8、7/8）與節奏元素（十六分、附點、切分、三連音、連結線、三十二分、五六七連音），下方是象牙色五線譜題目。深藍綠音樂廳色調配金色細線與會擺動的節拍器插圖，類似術科檢定的節奏聽寫練習。">
+<meta name="claude:search" content="給音樂班高中與大學程度使用的進階節奏訓練遊戲。包含節奏、音程、和弦、視唱、術語五種挑戰。術語部分有義大利文速度、力度、表情術語與記號辨識。視唱可設定 1、2、4 小節與調性拍號，給音後跟節拍器唱再對答案。和弦部分有分解和弦與和聲題型，九種三和弦與七和弦及轉位，可選名稱或在鍵盤按出組成音。音程部分辨認旋律上行、下行與和聲音程（含複音程），可切換鋼琴、弦樂、長笛、單簧管、銅管、管風琴、吉他等合成音色。節奏部分上方是設定台：選玩法（節奏聽寫、節奏打擊、節奏找錯）、程度、拍號（含 6/8、9/8、12/8、5/8、7/8）與節奏元素（十六分、附點、切分、三連音、連結線、三十二分、五六七連音），下方是象牙色五線譜題目。深藍綠音樂廳色調配金色細線與會擺動的節拍器插圖，類似術科檢定的節奏聽寫練習。">
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ header .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);g
 h1{font-size:clamp(36px,6.5vw,56px);letter-spacing:.04em}
 .sub{color:var(--mute);margin:12px 0 0;max-width:34em}
 .sec{display:inline-flex;margin-top:18px;border:1px solid var(--gold);border-radius:999px;padding:3px}
-.sec button{border:0;min-width:64px;padding:8px 14px;font-family:"Noto Serif TC",serif;font-size:17px}
+.sec button{border:0;min-width:56px;padding:8px 12px;font-family:"Noto Serif TC",serif;font-size:17px}
 .sec button[aria-pressed=true]{background:var(--gold);color:#1d1608}
 .rule{width:72px;height:1px;background:var(--gold);margin:18px 0}
 .stats{display:flex;gap:0;margin:22px 0 clamp(22px,4vw,44px)}
@@ -55,7 +55,7 @@ h1{font-size:clamp(36px,6.5vw,56px);letter-spacing:.04em}
  <div class="wrap">
   <div>
    <h1 id="h1">節奏挑戰</h1>
-   <div class="sec" role="group" aria-label="挑戰項目"><button id="secR" aria-pressed="true">節奏</button><button id="secI" aria-pressed="false">音程</button><button id="secC" aria-pressed="false">和弦</button><button id="secS" aria-pressed="false">視唱</button></div>
+   <div class="sec" role="group" aria-label="挑戰項目"><button id="secR" aria-pressed="true">節奏</button><button id="secI" aria-pressed="false">音程</button><button id="secC" aria-pressed="false">和弦</button><button id="secS" aria-pressed="false">視唱</button><button id="secT" aria-pressed="false">術語</button></div>
    <p class="sub" id="hsub">為音樂班高中・大學程度設計的節奏訓練：聽寫、打擊、找錯，題目依你選的拍號與元素即時產生。</p>
    <div class="rule"></div>
    <div class="stats"><div><b class="num" id="sN">0</b><span>已作答</span></div><div><b class="num" id="sR">–</b><span>正確率</span></div><div><b class="num" id="sS">0</b><span>連續答對</span></div></div>
@@ -355,6 +355,44 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
   <div class="row"><button class="pri" id="sNext" hidden>下一題</button><button id="sSkip">換一題</button></div>
  </div>
 </main>
+<style>
+.tcard{background:var(--paper);color:#1b1b1b;border-radius:6px;padding:clamp(22px,5vw,40px) 18px;text-align:center;box-shadow:0 18px 40px #0006,inset 0 0 0 1px #e6dcc4,inset 0 0 0 5px var(--paper),inset 0 0 0 6px #e9dfc8}
+.tcard .ask{font-size:15px;color:#6b5a3a;margin:0 0 10px}
+.tcard .big{font-family:"Cormorant Garamond","Noto Serif TC",serif;font-size:clamp(36px,9vw,60px);font-weight:600;line-height:1.1;font-style:italic}
+.tcard .big.zh{font-family:"Noto Serif TC",serif;font-style:normal;font-size:clamp(24px,6vw,34px)}
+.tcard .sym{max-width:360px;margin:0 auto}
+.topts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:16px}
+.topts button{border-radius:12px;background:var(--card);text-align:left;padding:12px 16px;line-height:1.4}
+.topts button.it{font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic}
+.topts button.ok{background:var(--gold);color:#1d1608;border-color:var(--gold)}
+.topts button.no{border-color:var(--bad);color:var(--bad)}
+.tinfo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.tinfo b{font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic;color:var(--gold2)}
+</style>
+<section class="band console" id="tCon" aria-label="術語題目設定" hidden>
+ <div class="wrap">
+  <div class="cgrid" style="margin-top:0">
+   <div class="crow" style="border-top:0"><h3>程度</h3><div class="lv" id="tlv"></div></div>
+   <div class="crow"><h3>題型</h3><div class="chips" id="tTypes"></div></div>
+   <div class="crow"><h3>術語類別</h3><div class="chips" id="tCats"></div></div>
+   <div class="crow"><h3>範圍</h3><div class="opts2">
+     <div class="f"><label for="tLvl">難度</label><select id="tLvl"><option value="1">基礎（常用）</option><option value="2">進階（含較少見）</option><option value="3">全部（含德、法文）</option></select></div>
+     <div class="f"><input type="checkbox" class="sw" id="tRev"><label for="tRev" id="tRevL">只複習答錯過的</label></div>
+     <div class="f"><button id="tClr" style="min-height:40px">清除錯題紀錄</button></div>
+   </div></div>
+  </div>
+ </div>
+</section>
+<main class="band" id="tMain" hidden>
+ <div class="wrap">
+  <div class="qhead"><h2>第 <span class="num" id="tqn">1</span> 題</h2><div class="meta"><span id="tMeta"></span></div></div>
+  <div class="tcard" id="tQ"></div>
+  <div class="topts" id="tOpts"></div>
+  <p class="fb" id="tfb" aria-live="polite"></p>
+  <div class="tinfo" id="tInfo" hidden></div>
+  <div class="row"><button class="pri" id="tNext" hidden>下一題</button><button id="tSkip">換一題</button></div>
+ </div>
+</main>
 <footer class="band" id="rFoot"><div class="wrap">答錯的題目會馬上再出一次，直到答對為止。6/8、9/8、12/8 以附點四分音符為一拍；5/8、7/8 以四分音符計速，預備拍照分組敲。用藍牙耳機打擊若總是偏慢，可調高延遲補償。</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
@@ -450,7 +488,7 @@ const $=id=>document.getElementById(id);
 const compound=m=>['6/8','9/8','12/8'].includes(m);
 let S={sec:'rhy',mode:'dict',meters:LEVELS[0].m.slice(),cats:LEVELS[0].c.slice(),bpm:80,bars:1,lim:0,metro:true,lat:0};
 let ST={n:0,ok:0,streak:0};
-const store={get(){try{return JSON.parse(localStorage.getItem('rhythm-challenge-v1')||'null')}catch(e){return null}},set(){try{localStorage.setItem('rhythm-challenge-v1',JSON.stringify({S,ST,SI,STI,SCH,STC,SS,STS}))}catch(e){}}};
+const store={get(){try{return JSON.parse(localStorage.getItem('rhythm-challenge-v1')||'null')}catch(e){return null}},set(){try{localStorage.setItem('rhythm-challenge-v1',JSON.stringify({S,ST,SI,STI,SCH,STC,SS,STS,STM,STT}))}catch(e){}}};
 
 /* ---------- notation ---------- */
 function render(el,q,opt){
@@ -1297,19 +1335,299 @@ $('sSol').onchange=()=>{SS.sol=$('sSol').value;sChanged(false);if(sc&&sc.checked
 $('sInst').onchange=()=>{SS.inst=$('sInst').value;sChanged(false)};
 $('sBpm').oninput=()=>{SS.bpm=+$('sBpm').value;$('sBpmV').textContent=SS.bpm;store.set();if(sc)$('sMeta').textContent=`${sc.q.meter}・${sc.q.meter==='6/8'?'♩.':'♩'} = ${SS.bpm}・${SS.clef==='treble'?'高音譜號':'低音譜號'}`};
 
+
+/* ================= 術語挑戰 ================= */
+const TCATS=[['tempo','速度'],['tchg','速度變化'],['dyn','力度'],['expr','表情'],['mod','修飾語'],['tech','演奏法'],['form','反覆與結構'],['gf','德、法文術語']];
+const TDATA=`tempo|1|Grave|極緩板（莊嚴、沉重）|1
+tempo|1|Largo|最緩板（寬廣地）|2
+tempo|2|Larghetto|甚緩板（比 Largo 稍快）|3
+tempo|1|Lento|緩板|3
+tempo|1|Adagio|慢板|4
+tempo|3|Adagietto|小慢板（比 Adagio 稍快）|
+tempo|1|Andante|行板（如走路般的速度）|5
+tempo|2|Andantino|小行板（比 Andante 稍快）|6
+tempo|1|Moderato|中板|6
+tempo|1|Allegretto|稍快板|7
+tempo|1|Allegro|快板|8
+tempo|2|Allegro moderato|中庸的快板|
+tempo|1|Vivace|活潑的快板|9
+tempo|1|Presto|急板|10
+tempo|2|Prestissimo|最急板|11
+tempo|3|Tempo giusto|正確、適當的速度|
+tchg|1|Accelerando (accel.)|漸快|
+tchg|1|Ritardando (rit.)|漸慢|
+tchg|1|Rallentando (rall.)|漸慢（逐漸放鬆）|
+tchg|2|Ritenuto (riten.)|立即放慢|
+tchg|2|Allargando|漸慢並漸強（寬廣地）|
+tchg|2|Stringendo|加緊、逐漸加快|
+tchg|2|Calando|漸慢並漸弱|
+tchg|2|Morendo|漸弱漸慢，如消逝般|
+tchg|3|Smorzando|漸慢漸弱，直到消失|
+tchg|1|A tempo|恢復原來的速度|
+tchg|1|Tempo primo (Tempo I)|回到樂曲最初的速度|
+tchg|3|L'istesso tempo|同樣的速度（拍子單位改變，拍速不變）|
+tchg|1|Rubato|彈性速度|
+tchg|2|Meno mosso|速度稍慢一些|
+tchg|2|Più mosso|速度稍快一些|
+tchg|2|Ad libitum (ad lib.)|隨意地（速度、表現自由）|
+tchg|3|Stretto|緊縮、加快|
+dyn|1|pp (pianissimo)|很弱|
+dyn|1|p (piano)|弱|
+dyn|1|mp (mezzo piano)|中弱|
+dyn|1|mf (mezzo forte)|中強|
+dyn|1|f (forte)|強|
+dyn|1|ff (fortissimo)|很強|
+dyn|2|ppp (pianississimo)|極弱|
+dyn|2|fff (fortississimo)|極強|
+dyn|1|Crescendo (cresc.)|漸強|
+dyn|1|Diminuendo (dim.)|漸弱|
+dyn|1|Sforzando (sfz)|突強（特別加強某一音）|
+dyn|2|fp (forte piano)|強後立即轉弱|
+dyn|2|Subito|突然地|
+dyn|2|Rinforzando (rfz)|加強|
+dyn|3|Perdendosi|逐漸消失|
+dyn|3|Mezza voce|半聲（以適中的音量）|
+expr|1|Dolce|甜美地、柔和地|
+expr|1|Cantabile|如歌地|
+expr|1|Espressivo (espr.)|富有表情地|
+expr|1|Grazioso|優雅地|
+expr|1|Maestoso|莊嚴地|
+expr|1|Leggiero|輕巧地|
+expr|1|Tranquillo|安靜地|
+expr|1|Con brio|有精神地、活力充沛地|
+expr|2|Agitato|激動地|
+expr|2|Animato|生氣勃勃地|
+expr|2|Appassionato|熱情地|
+expr|2|Brillante|燦爛地、輝煌地|
+expr|2|Con fuoco|如火般熱烈地|
+expr|2|Con moto|有動感地（稍快）|
+expr|2|Giocoso|嬉戲地、愉快地|
+expr|2|Pesante|沉重地|
+expr|2|Scherzando|詼諧地、開玩笑地|
+expr|2|Sostenuto|持續地（保持音的長度）|
+expr|2|Mesto|悲傷地|
+expr|2|Misterioso|神秘地|
+expr|2|Risoluto|果斷地|
+expr|2|Semplice|簡樸地|
+expr|2|Sotto voce|低聲地|
+expr|3|Lamentoso|哀傷地、悲嘆地|
+expr|3|Teneramente|溫柔地|
+expr|3|Affettuoso|深情地|
+expr|3|Amoroso|充滿愛意地|
+expr|3|Dolente|悲痛地|
+expr|3|Furioso|狂暴地|
+expr|3|Pomposo|華麗堂皇地|
+expr|3|Capriccioso|隨想地、任性地|
+expr|3|Marziale|進行曲風格地|
+expr|3|Pastorale|田園風格地|
+expr|3|Lugubre|陰鬱地|
+mod|1|Molto|很、非常|
+mod|1|Poco|稍微|
+mod|1|Poco a poco|逐漸地|
+mod|1|Più|更|
+mod|1|Meno|較少|
+mod|1|Sempre|始終、一直|
+mod|1|Con|帶有、以|
+mod|2|Assai|很、相當|
+mod|2|Non troppo|不太過|
+mod|2|Quasi|幾乎、好像|
+mod|2|Simile|照前（以同樣方式繼續）|
+mod|2|Ma|但是|
+mod|2|Senza|無、不用|
+mod|1|Solo|獨奏|
+mod|2|Tutti|全體合奏|
+mod|3|Divisi (div.)|分部演奏|
+mod|2|Mano destra (M.D.)|右手|
+mod|2|Mano sinistra (M.S.)|左手|
+tech|1|Legato|圓滑奏|
+tech|1|Staccato|斷奏|
+tech|1|Tenuto (ten.)|保持音（音要奏滿時值）|
+tech|1|Pizzicato (pizz.)|撥奏（弦樂用手指撥弦）|
+tech|1|Arco|回到用弓演奏|
+tech|2|Marcato|加強每一個音|
+tech|2|Con sordino|加上弱音器|
+tech|2|Senza sordino|取下弱音器|
+tech|2|Una corda|踩下鋼琴弱音踏板（左踏板）|
+tech|2|Glissando (gliss.)|滑奏|
+tech|2|Tremolo (trem.)|震音|
+tech|2|Arpeggio|琶音（和弦的音依序奏出）|
+tech|3|Portato|次斷奏（介於圓滑與斷奏之間）|
+tech|3|Tre corde|放開鋼琴弱音踏板|
+tech|3|Col legno|以弓桿擊弦或擦弦|
+tech|3|Sul ponticello|靠近琴橋處拉奏|
+tech|3|Sul tasto|靠近指板處拉奏|
+tech|3|Attacca|不停頓，直接接下一樂章|
+tech|3|Loco|回到原本記譜的音高|
+tech|3|Ossia|或者（另一種替代奏法）|
+tech|3|Tacet|休止不奏|
+form|1|Da capo (D.C.)|從頭反覆|
+form|1|Dal segno (D.S.)|從記號（Segno）處反覆|
+form|1|Fine|結束|
+form|1|Coda|尾聲|
+form|1|D.C. al Fine|從頭反覆，到 Fine 結束|
+form|2|D.S. al Coda|從記號處反覆，再跳到尾聲|
+form|2|Cadenza|裝飾奏（獨奏者發揮技巧的段落）|
+form|3|Codetta|小尾聲|
+form|3|Introduzione|序奏|
+gf|3|Langsam（德）|慢|
+gf|3|Mässig（德）|中庸的速度|
+gf|3|Schnell（德）|快|
+gf|3|Lebhaft（德）|活潑地|
+gf|3|Ruhig（德）|安靜地|
+gf|3|Zart（德）|柔和地|
+gf|3|Innig（德）|誠摯地、深情地|
+gf|3|Bewegt（德）|有動感地|
+gf|3|Etwas（德）|稍微|
+gf|3|Sehr（德）|很|
+gf|3|Immer（德）|一直|
+gf|3|Kräftig（德）|有力地|
+gf|3|Lent（法）|慢|
+gf|3|Modéré（法）|中庸的速度|
+gf|3|Vif（法）|活潑、快|
+gf|3|Animé（法）|生動地|
+gf|3|Doux（法）|柔和地|
+gf|3|Cédez（法）|漸慢、放鬆|
+gf|3|Retenu（法）|放慢|
+gf|3|Très（法）|很|
+gf|3|Un peu（法）|稍微|
+gf|3|En dehors（法）|突出（讓旋律浮現）|
+gf|3|Sans（法）|沒有|
+gf|3|Au mouvement（法）|恢復原速|`.split('\n').map((l,i)=>{const [cat,lv,t,m,r]=l.split('|');return {id:'t'+i,cat,lv:+lv,t,m,r:r?+r:null}});
+const TSYM=[
+ ['stac',1,'斷音記號（Staccato）','音要短而分離'],['ten',1,'保持音記號（Tenuto）','音要奏滿時值'],['acc',1,'重音記號（Accent）','這個音要加重'],
+ ['marc',2,'強音記號（Marcato）','比重音更強烈地加重'],['stacs',2,'極斷音記號（Staccatissimo）','比斷音更短促'],['ferm',1,'延長記號（Fermata）','音或休止符依情況延長'],
+ ['tr',1,'顫音（Trill）','本音與上方鄰音快速交替'],['mordu',2,'上波音','本音→上方鄰音→本音'],['mordl',2,'下波音','本音→下方鄰音→本音'],['turn',2,'迴音（Turn）','上鄰音、本音、下鄰音、本音的裝飾'],
+ ['cresc',1,'漸強記號','音量逐漸變強'],['dim',1,'漸弱記號','音量逐漸變弱'],['segno',1,'反覆記號 Segno','D.S. 要回到的位置'],['coda',1,'尾聲記號 Coda','跳到尾聲的位置'],
+ ['rep',1,'反覆記號','反覆記號之間的段落再演奏一次'],['8va',2,'高八度記號（8va）','虛線範圍內的音高八度演奏'],['ped',1,'踏板記號','踩下延音踏板，到＊處放開'],
+ ['arp',2,'琶音記號','和弦的音由下而上依序奏出'],['trem',2,'震音記號','同一音快速反覆'],['tie',1,'連結線','兩個同音高的音連成一個長音'],['slur',1,'圓滑線','不同音高的音要圓滑地連奏']
+].map(([id,lv,n,m])=>({id:'s_'+id,k:id,lv,n,m}));
+const TTYPES=[['t2m','看術語選意思'],['m2t','看意思選術語'],['sym','記號辨識'],['spd','速度快慢比較']];
+const TLEVELS=[
+ {n:'高中音樂班',d:'常用義大利文術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
+ {n:'術科檢定',d:'加入較少見的術語與裝飾音',lvl:2,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
+ {n:'大學主修',d:'全部，含德、法文術語',lvl:3,cats:TCATS.map(c=>c[0]),types:['t2m','m2t','sym','spd']}];
+let STM={lvl:1,cats:TLEVELS[0].cats.slice(),types:['t2m','m2t','sym','spd'],rev:false};
+let STT={n:0,ok:0,streak:0,wrong:{}};
+const badSym=new Set();
+function drawSym(el,k){
+ el.textContent='';const VF=Vex.Flow,W=300,H=150,r=new VF.Renderer(el,VF.Renderer.Backends.SVG);r.resize(W,H);const ctx=r.getContext();
+ const st=new VF.Stave(10,35,W-20);st.addClef('treble');
+ if(k==='segno')st.setRepetitionType(VF.Repetition.type.SEGNO_LEFT,0);
+ if(k==='coda')st.setRepetitionType(VF.Repetition.type.CODA_LEFT,0);
+ if(k==='rep'){st.setBegBarType(VF.Barline.type.REPEAT_BEGIN);st.setEndBarType(VF.Barline.type.REPEAT_END)}
+ st.setContext(ctx).draw();
+ const N=(keys,d)=>new VF.StaveNote({keys,duration:d||'q',auto_stem:true});
+ let ns=[N(['c/5']),N(['a/4']),N(['b/4']),N(['g/4'])];
+ const ab=x=>x.setPosition(VF.Modifier.Position.ABOVE);
+ const art={stac:'a.',ten:'a-',acc:'a>',marc:'a^',stacs:'av',ferm:'a@a'};
+ if(art[k]){ns=[N(['a/4'],'h'),N(['a/4'],'h')];const a=new VF.Articulation(art[k]);if(k!=='ferm')ab(a);ns[0].addModifier(a,0)}
+ const orn={tr:'tr',mordu:'mordent_inverted',mordl:'mordent',turn:'turn'};
+ if(orn[k]){ns=[N(['a/4'],'h'),N(['g/4'],'h')];ns[0].addModifier(new VF.Ornament(orn[k]),0)}
+ if(k==='arp'){ns=[N(['c/4','e/4','g/4','c/5'],'w')];ns[0].addModifier(new VF.Stroke(VF.Stroke.Type.ARPEGGIO_DIRECTIONLESS),0)}
+ if(k==='trem'){ns=[N(['a/4'],'h'),N(['a/4'],'h')];ns[0].addModifier(new VF.Tremolo(3),0)}
+ if(k==='tie'){ns=[N(['a/4'],'h'),N(['a/4'],'h')]}
+ if(k==='slur'){ns=[N(['g/4']),N(['a/4']),N(['b/4']),N(['c/5'])]}
+ const v=new VF.Voice({num_beats:4,beat_value:4}).setMode(VF.Voice.Mode.SOFT);v.addTickables(ns);new VF.Formatter().joinVoices([v]).formatToStave([v],st);v.draw(ctx,st);
+ if(k==='cresc'||k==='dim'){const hp=new VF.StaveHairpin({first_note:ns[0],last_note:ns[3]},k==='cresc'?VF.StaveHairpin.type.CRESC:VF.StaveHairpin.type.DECRESC);hp.setPosition(VF.Modifier.Position.BELOW);hp.setContext(ctx).draw()}
+ if(k==='8va'){const tb=new VF.TextBracket({start:ns[0],stop:ns[3],text:'8',superscript:'va',position:VF.TextBracket.Position.TOP});tb.setContext(ctx).draw()}
+ if(k==='ped'){VF.PedalMarking.createSustain([ns[0],ns[3]]).setContext(ctx).draw()}
+ if(k==='tie')new VF.StaveTie({first_note:ns[0],last_note:ns[1],first_indices:[0],last_indices:[0]}).setContext(ctx).draw();
+ if(k==='slur')new VF.Curve(ns[0],ns[3],{}).setContext(ctx).draw();
+ const svg=el.querySelector('svg');if(svg){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.removeAttribute('width');svg.removeAttribute('height');svg.style.width='100%';svg.style.height='auto'}
+}
+const TGRP=[['Ritardando','Rallentando','Ritenuto','Cédez','Retenu'],['Accelerando','Stringendo','Stretto'],['Calando','Morendo','Smorzando','Perdendosi'],['A tempo','Tempo primo','Au mouvement'],
+ ['Mesto','Lamentoso','Dolente','Lugubre'],['Giocoso','Scherzando','Capriccioso'],['Affettuoso','Amoroso','Teneramente','Innig'],['Tranquillo','Ruhig'],['Dolce','Doux','Zart'],['Appassionato','Con fuoco','Furioso','Agitato'],
+ ['Vivace','Lebhaft','Vif','Animato','Animé','Con brio'],['Maestoso','Pomposo'],['Molto','Assai','Sehr','Très'],['Poco','Etwas','Un peu'],['Sempre','Immer'],['Senza','Sans'],['Lento','Adagio','Langsam','Lent','Larghetto'],
+ ['Moderato','Mässig','Modéré','Tempo giusto'],['Allegro','Schnell'],['Con moto','Bewegt'],['Sotto voce','Mezza voce'],['Crescendo','Rinforzando'],['Sforzando','Rinforzando','Marcato'],['Più mosso','Accelerando'],['Meno mosso','Ritardando']];
+const tGroups=x=>{const g=[];TGRP.forEach((a,i)=>{if(a.some(n=>x.t===n||x.t.startsWith(n+' ')||x.t.startsWith(n+'（')))g.push(i)});return g};
+function tPool(){return TDATA.filter(x=>x.lv<=STM.lvl&&STM.cats.includes(x.cat))}
+function tSymPool(){return TSYM.filter(x=>x.lv<=Math.min(STM.lvl,2)&&!badSym.has(x.k))}
+function pickDistinct(arr,n,key,avoid){const out=[],seen=new Set(avoid);for(const x of shuffle(arr.slice())){const k=key(x);if(seen.has(k))continue;seen.add(k);out.push(x);if(out.length>=n)break}return out}
+function genT(){
+ const types=STM.types.length?STM.types:['t2m'];
+ for(let t=0;t<60;t++){
+  const ty=rand(types);
+  if(ty==='sym'){
+   let P=tSymPool();if(P.length<4)continue;
+   if(STM.rev){const w=P.filter(x=>STT.wrong[x.id]);if(!w.length)continue;P=w.concat(P.filter(x=>!STT.wrong[x.id]))}
+   const ans=STM.rev?rand(P.filter(x=>STT.wrong[x.id])):rand(P),ds=pickDistinct(P.filter(x=>x!==ans),3,x=>x.n,[ans.n]);
+   return {ty,ans,opts:shuffle([ans,...ds])};
+  }
+  if(ty==='spd'){
+   const P=TDATA.filter(x=>x.r&&x.lv<=STM.lvl);const by={};P.forEach(x=>(by[x.r]=by[x.r]||[]).push(x));const ranks=Object.keys(by);if(ranks.length<4)continue;
+   const rs=shuffle(ranks).slice(0,4),opts=rs.map(r=>rand(by[r])),fast=Math.random()<.5;
+   const ans=opts.reduce((a,b)=>fast?(b.r>a.r?b:a):(b.r<a.r?b:a));return {ty,ans,opts:shuffle(opts),fast};
+  }
+  let P=tPool();if(P.length<4)continue;
+  let cand=P;if(STM.rev){cand=P.filter(x=>STT.wrong[x.id]);if(!cand.length)continue}
+  const ans=rand(cand),same=P.filter(x=>x.cat===ans.cat&&x!==ans),other=P.filter(x=>x.cat!==ans.cat);
+  const key=ty==='t2m'?(x=>x.m):(x=>x.t);
+  const used=new Set(tGroups(ans)),okD=x=>!tGroups(x).some(g=>used.has(g)),take=arr=>{const out=[];for(const x of shuffle(arr.slice())){if(out.length+ds.length>=3)break;if(!okD(x)||[ans,...ds,...out].some(y=>key(y)===key(x)))continue;tGroups(x).forEach(g=>used.add(g));out.push(x)}return out};
+  let ds=[];ds=ds.concat(take(same));if(ds.length<3)ds=ds.concat(take(other));
+  if(ds.length<3)continue;
+  return {ty,ans,opts:shuffle([ans,...ds])};
+ }
+ return null;
+}
+let tc=null,tqno=0;
+function newT(){
+ if(tc&&tc.retry){tc.retry=false;tc.done=false;shuffle(tc.opts)}
+ else{const q=genT();if(!q){$('tQ').innerHTML='<p class="ask">'+(STM.rev?'目前沒有答錯過的題目可以複習，取消「只複習答錯過的」就能繼續。':'選到的範圍太少，請多勾幾個類別或提高難度。')+'</p>';$('tOpts').innerHTML='';return}tc={...q,done:false};tqno++}
+ const q=tc;$('tqn').textContent=tqno;
+ $('tMeta').textContent=(TTYPES.find(x=>x[0]===q.ty)||[,''])[1]+(q.ans.cat?'・'+TCATS.find(c=>c[0]===q.ans.cat)[1]:'');
+ $('tfb').textContent='';$('tfb').className='fb';$('tInfo').hidden=true;$('tNext').hidden=true;
+ const Q=$('tQ'),it=q.ty==='m2t'||q.ty==='spd';
+ if(q.ty==='t2m')Q.innerHTML=`<p class="ask">這個術語的意思是？</p><div class="big"></div>`,Q.querySelector('.big').textContent=q.ans.t;
+ else if(q.ty==='m2t')Q.innerHTML=`<p class="ask">哪一個術語是這個意思？</p><div class="big zh"></div>`,Q.querySelector('.big').textContent=q.ans.m;
+ else if(q.ty==='spd')Q.innerHTML=`<p class="ask">下面哪一個速度術語${q.fast?'最快':'最慢'}？</p><div class="big zh">${q.fast?'找出最快的':'找出最慢的'}</div>`;
+ else{Q.innerHTML='<p class="ask">這是什麼記號？</p><div class="sym"></div>';
+  try{if(!window.Vex)throw 0;drawSym(Q.querySelector('.sym'),q.ans.k)}catch(e){console.error(e);badSym.add(q.ans.k);tc=null;tqno--;return newT()}}
+ $('tOpts').innerHTML=q.opts.map((o,i)=>`<button data-i="${i}" class="${it?'it':''}"></button>`).join('');
+ $('tOpts').querySelectorAll('button').forEach((b,i)=>{const o=q.opts[i];b.textContent=q.ty==='t2m'?o.m:q.ty==='sym'?o.n:o.t});
+}
+function setTStats(){if(S.sec==='term'){$('sN').textContent=STT.n;$('sR').textContent=STT.n?Math.round(STT.ok/STT.n*100)+'%':'–';$('sS').textContent=STT.streak}$('tRevL').textContent=`只複習答錯過的（${Object.keys(STT.wrong).length} 題）`;store.set()}
+$('tOpts').onclick=e=>{const b=e.target.closest('button');if(!b||tc.done)return;const q=tc,o=q.opts[+b.dataset.i],ok=o===q.ans;q.done=true;
+ STT.n++;if(ok){STT.ok++;STT.streak++;if(STT.wrong[q.ans.id]&&--STT.wrong[q.ans.id]<=0)delete STT.wrong[q.ans.id]}else{STT.streak=0;q.retry=true;STT.wrong[q.ans.id]=(STT.wrong[q.ans.id]||0)+1}
+ setTStats();
+ $('tOpts').querySelectorAll('button')[q.opts.indexOf(q.ans)].classList.add('ok');if(!ok)b.classList.add('no');
+ const f=$('tfb');f.textContent=ok?'答對了！':'不對，等一下會再考一次，這題也會加入錯題複習。';f.className='fb '+(ok?'g':'x');
+ const I=$('tInfo');I.hidden=false;
+ if(q.ty==='sym')I.innerHTML=`<div><span style="color:var(--gold2);font-weight:700"></span>：<span></span></div>`,I.querySelector('span').textContent=q.ans.n,I.querySelectorAll('span')[1].textContent=q.ans.m;
+ else if(q.ty==='spd')I.innerHTML=q.opts.slice().sort((a,b)=>a.r-b.r).map(x=>`<div><b></b>　<span></span></div>`).join(''),q.opts.slice().sort((a,b)=>a.r-b.r).forEach((x,i)=>{const d=I.children[i];d.querySelector('b').textContent=x.t;d.querySelector('span').textContent=x.m}),I.insertAdjacentHTML('afterbegin','<p class="leg" style="margin:0 0 6px">由慢到快：</p>');
+ else{const show=q.ty==='t2m'?[q.ans,...(ok?[]:[o])]:[q.ans,...(ok?[]:[o])];I.innerHTML=show.map(()=>`<div><b></b>　<span></span></div>`).join('');show.forEach((x,i)=>{I.children[i].querySelector('b').textContent=x.t;I.children[i].querySelector('span').textContent=x.m})}
+ const n=$('tNext');n.hidden=false;n.textContent=ok?'下一題':'再挑戰同一題';n.focus({preventScroll:true})};
+$('tNext').onclick=newT;$('tSkip').onclick=()=>{if(tc)tc.retry=false;newT()};
+$('tlv').innerHTML=TLEVELS.map((l,i)=>`<button id="tlv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('tTypes').innerHTML=TTYPES.map(([k,n])=>`<label class="chip"><input type="checkbox" id="tt_${k}" value="${k}"><span>${n}</span></label>`).join('');
+$('tCats').innerHTML=TCATS.map(([k,n])=>`<label class="chip"><input type="checkbox" id="tc_${k}" value="${k}"><span>${n}</span></label>`).join('');
+function syncT(){
+ TTYPES.forEach(([k])=>$('tt_'+k).checked=STM.types.includes(k));TCATS.forEach(([k])=>$('tc_'+k).checked=STM.cats.includes(k));
+ $('tLvl').value=STM.lvl;$('tRev').checked=STM.rev;
+ TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed',String(l.lvl===STM.lvl&&l.cats.join()===STM.cats.join()&&l.types.join()===STM.types.join())));
+ $('tRevL').textContent=`只複習答錯過的（${Object.keys(STT.wrong).length} 題）`;
+}
+const tChanged=()=>{syncT();store.set();tc=null;newT()};
+$('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=TLEVELS[+b.dataset.i];Object.assign(STM,{lvl:l.lvl,cats:l.cats.slice(),types:l.types.slice()});tChanged()};
+$('tTypes').onchange=e=>{const v=TTYPES.map(x=>x[0]).filter(k=>$('tt_'+k).checked);if(!v.length){e.target.checked=true;return}STM.types=v;tChanged()};
+$('tCats').onchange=e=>{const v=TCATS.map(x=>x[0]).filter(k=>$('tc_'+k).checked);if(!v.length){e.target.checked=true;return}STM.cats=v;tChanged()};
+$('tLvl').onchange=()=>{STM.lvl=+$('tLvl').value;tChanged()};
+$('tRev').onchange=()=>{STM.rev=$('tRev').checked;tChanged()};
+$('tClr').onclick=()=>{STT.wrong={};STM.rev=false;tChanged();setTStats()};
+
 /* ---- 切換挑戰 ---- */
 const SECS={rhy:{ids:['rCon','rMain','rFoot'],b:'secR',h:'節奏挑戰',d:'為音樂班高中・大學程度設計的節奏訓練：聽寫、打擊、找錯，題目依你選的拍號與元素即時產生。'},
  int:{ids:['iCon','iMain'],b:'secI',h:'音程挑戰',d:'辨認旋律與和聲音程，從八度內到複音程，可換鋼琴、弦樂、長笛、銅管等不同音色來聽。'},
+ term:{ids:['tCon','tMain'],b:'secT',h:'術語挑戰',d:'音樂班程度的速度、力度、表情、演奏法術語與記號辨識，看術語選意思、看意思選術語、比較速度快慢，答錯的會收進錯題複習。'},
  sing:{ids:['sCon','sMain'],b:'secS',h:'視唱挑戰',d:'看譜視唱：可設定 1、2、4 小節、調性、拍號與跳進程度，給音後跟著節拍器唱，再播放正確旋律自我核對。'},
  cho:{ids:['cCon','cMain'],b:'secC',h:'和弦挑戰',d:'分解和弦與和聲兩種題型，從三和弦到七和弦與轉位，可以選和弦名稱或在鍵盤上按出組成音。'}};
 function setSec(sec){
  if(!SECS[sec])sec='rhy';S.sec=sec;stopAll();tapping=false;
  Object.entries(SECS).forEach(([k,v])=>{v.ids.forEach(id=>$(id).hidden=k!==sec);$(v.b).setAttribute('aria-pressed',String(k===sec))});
  $('h1').textContent=SECS[sec].h;$('hsub').textContent=SECS[sec].d;
- if(sec==='rhy')setStats();else if(sec==='int'){setIStats();if(!ic)newI(false)}else if(sec==='cho'){setCStats();if(!cc)newC(false)}else{setSStats();if(!sc)newS()}
+ if(sec==='rhy')setStats();else if(sec==='int'){setIStats();if(!ic)newI(false)}else if(sec==='cho'){setCStats();if(!cc)newC(false)}else if(sec==='sing'){setSStats();if(!sc)newS()}else{setTStats();if(!tc)newT()}
  store.set();
 }
-$('secR').onclick=()=>setSec('rhy');$('secI').onclick=()=>setSec('int');$('secC').onclick=()=>setSec('cho');$('secS').onclick=()=>setSec('sing');
+$('secR').onclick=()=>setSec('rhy');$('secI').onclick=()=>setSec('int');$('secC').onclick=()=>setSec('cho');$('secS').onclick=()=>setSec('sing');$('secT').onclick=()=>setSec('term');
 
 function start(d){
  const saved=(d&&d.S)?d:store.get();
@@ -1318,8 +1636,9 @@ function start(d){
  if(saved&&saved.SI)SI=Object.assign(SI,saved.SI);if(saved&&saved.STI)STI=Object.assign(STI,saved.STI);
  if(saved&&saved.SCH)SCH=Object.assign(SCH,saved.SCH);if(saved&&saved.STC)STC=Object.assign(STC,saved.STC);
  if(saved&&saved.SS)SS=Object.assign(SS,saved.SS);if(saved&&saved.STS)STS=Object.assign(STS,saved.STS);
- syncUI();syncI();syncC();syncS();newQ();setSec(S.sec);
- window.claude?.hot?.snapshot?.(()=>({S,ST,SI,STI,SCH,STC,SS,STS}));
+ if(saved&&saved.STM)STM=Object.assign(STM,saved.STM);if(saved&&saved.STT)STT=Object.assign(STT,saved.STT);
+ syncUI();syncI();syncC();syncS();syncT();newQ();setSec(S.sec);
+ window.claude?.hot?.snapshot?.(()=>({S,ST,SI,STI,SCH,STC,SS,STS,STM,STT}));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
