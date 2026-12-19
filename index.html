@@ -1548,7 +1548,7 @@ function drawSym(el,k){
  const ab=x=>x.setPosition(VF.Modifier.Position.ABOVE);
  const art={stac:'a.',ten:'a-',acc:'a>',marc:'a^',stacs:'av',ferm:'a@a'};
  if(art[k]){ns=[N(['a/4'],'h'),N(['a/4'],'h')];const a=new VF.Articulation(art[k]);if(k!=='ferm')ab(a);ns[0].addModifier(a,0)}
- const orn={tr:'tr',mordu:'mordent_inverted',mordl:'mordent',turn:'turn'};
+ const orn={tr:'tr',mordu:'mordent',mordl:'mordent_inverted',turn:'turn'};
  if(orn[k]){ns=[N(['a/4'],'h'),N(['g/4'],'h')];ns[0].addModifier(new VF.Ornament(orn[k]),0)}
  if(k==='arp'){ns=[N(['c/4','e/4','g/4','c/5'],'w')];ns[0].addModifier(new VF.Stroke(VF.Stroke.Type.ARPEGGIO_DIRECTIONLESS),0)}
  if(k==='trem'){ns=[N(['a/4'],'h'),N(['a/4'],'h')];ns[0].addModifier(new VF.Tremolo(3),0)}
