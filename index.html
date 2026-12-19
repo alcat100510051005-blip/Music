@@ -421,6 +421,7 @@ const CATS=[['s16','十六分音符'],['dot','附點'],['syn','切分音'],['tri
 const ALLC=CATS.map(c=>c[0]);
 const METERS=['2/4','3/4','4/4','6/8','9/8','12/8','5/8','7/8'];
 const LEVELS=[
+ {n:'國中音樂班',d:'2/4、3/4、4/4，十六分與附點',m:['2/4','3/4','4/4'],c:['s16','dot'],bpm:84,bars:1},
  {n:'高中音樂班',d:'單拍子、6/8，十六分、附點、三連音',m:['2/4','3/4','4/4','6/8'],c:['s16','dot','trip'],bpm:80,bars:1},
  {n:'術科檢定',d:'加入複拍子、切分、連結線、休止',m:['2/4','3/4','4/4','6/8','9/8','12/8'],c:['s16','dot','syn','trip','tie','r16'],bpm:76,bars:1},
  {n:'大學主修',d:'全部元素、混合拍子、兩小節',m:METERS.slice(),c:ALLC.slice(),bpm:72,bars:2}];
@@ -707,6 +708,7 @@ const DIRS=[['up','旋律上行'],['down','旋律下行'],['harm','和聲（同�
 const INSTS=[['piano','鋼琴'],['strings','弦樂'],['flute','長笛'],['clarinet','單簧管'],['brass','銅管'],['organ','管風琴'],['guitar','撥弦（吉他）'],['sine','純音'],['rand','每題隨機']];
 const RANGES={mid:[55,79],low:[38,64],high:[57,86],wide:[38,86]};
 const ILEVELS=[
+ {n:'國中音樂班',d:'八度內（不含三全音），旋律上行，鋼琴',ivs:IN8.filter(x=>x!=='TT'),dirs:['up'],inst:'piano',range:'mid',mix:false},
  {n:'高中音樂班',d:'八度內，上行與下行，鋼琴',ivs:IN8.slice(),dirs:['up','down'],inst:'piano',range:'mid',mix:false},
  {n:'術科檢定',d:'加入和聲音程，音域加寬',ivs:IN8.slice(),dirs:['up','down','harm'],inst:'piano',range:'wide',mix:false},
  {n:'大學主修',d:'含複音程，樂器每題隨機',ivs:IN8.concat(COMP),dirs:['up','down','harm'],inst:'rand',range:'wide',mix:true}];
@@ -926,6 +928,7 @@ const CTI=Object.fromEntries(CT.map(x=>[x.id,x]));
 const INV=['原位','第一轉位','第二轉位','第三轉位'];
 const TRI=['M','m','d','A'],SEV=['D7','M7','m7','h7','d7'];
 const CLEVELS=[
+ {n:'國中音樂班',d:'大三、小三和弦，原位',types:['M','m'],invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
  {n:'高中音樂班',d:'四種三和弦，原位',types:TRI.slice(),invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
  {n:'術科檢定',d:'加屬七和弦，含轉位',types:TRI.concat(['D7']),invs:[0,1,2,3],askInv:true,kinds:['arp','blk'],inst:'piano',range:'mid'},
  {n:'大學主修',d:'九種和弦、全部轉位、隨機音色',types:TRI.concat(SEV),invs:[0,1,2,3],askInv:true,kinds:['arp','blk'],inst:'rand',range:'wide'}];
@@ -1091,6 +1094,7 @@ const SKI=Object.fromEntries(SKEYS.map(k=>[k.spec,k]));
 const SMETERS=['2/4','3/4','4/4','6/8'];
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10];
 const SLEVELS=[
+ {n:'國中音樂班',d:'C、G、F 大調，級進為主，簡單節奏',keys:['C','G','F'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
  {n:'高中音樂班',d:'C、G、F 大調與 a 小調，級進為主',keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
  {n:'術科檢定',d:'兩個升降記號內，含 6/8 與四五度跳進',keys:['C','G','D','F','Bb','Am','Em','Dm'],meters:SMETERS.slice(),leap:2,rhy:2,chrom:false,bars:4},
  {n:'大學主修',d:'四個升降記號內，大跳與變化音',keys:SKEYS.map(k=>k.spec),meters:SMETERS.slice(),leap:3,rhy:2,chrom:true,bars:4}];
@@ -1519,6 +1523,7 @@ const TSYM=[
 ].map(([id,lv,n,m])=>({id:'s_'+id,k:id,lv,n,m}));
 const TTYPES=[['t2m','看術語選意思'],['m2t','看意思選術語'],['sym','記號辨識'],['spd','速度快慢比較']];
 const TLEVELS=[
+ {n:'國中音樂班',d:'最常用的速度、力度、表情術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','form'],types:['t2m','m2t','sym','spd']},
  {n:'高中音樂班',d:'常用義大利文術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
  {n:'術科檢定',d:'加入較少見的術語與裝飾音',lvl:2,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
  {n:'大學主修',d:'全部，含德、法文術語',lvl:3,cats:TCATS.map(c=>c[0]),types:['t2m','m2t','sym','spd']}];
