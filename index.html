@@ -434,10 +434,9 @@ const CATS=[['s16','十六分音符'],['dot','附點'],['syn','切分音'],['tri
 const ALLC=CATS.map(c=>c[0]);
 const METERS=['2/4','3/4','4/4','6/8','9/8','12/8','5/8','7/8'];
 const LEVELS=[
- {n:'國中音樂班',d:'2/4、3/4、4/4，十六分與附點',m:['2/4','3/4','4/4'],c:['s16','dot'],bpm:84,bars:1},
- {n:'高中音樂班',d:'單拍子、6/8，十六分、附點、三連音',m:['2/4','3/4','4/4','6/8'],c:['s16','dot','trip'],bpm:80,bars:1},
- {n:'術科檢定',d:'加入複拍子、切分、連結線、休止',m:['2/4','3/4','4/4','6/8','9/8','12/8'],c:['s16','dot','syn','trip','tie','r16'],bpm:76,bars:1},
- {n:'大學主修',d:'全部元素、混合拍子、兩小節',m:METERS.slice(),c:ALLC.slice(),bpm:72,bars:2}];
+ {n:'升國中',d:'2/4、3/4、4/4，十六分與附點',m:['2/4','3/4','4/4'],c:['s16','dot'],bpm:84,bars:1},
+ {n:'升高中',d:'單拍子、6/8，十六分、附點、三連音',m:['2/4','3/4','4/4','6/8'],c:['s16','dot','trip'],bpm:80,bars:1},
+ {n:'升大學',d:'全部元素、混合拍子、兩小節',m:METERS.slice(),c:ALLC.slice(),bpm:72,bars:2}];
 const SC=[
  ['base',1,'q'],['base',1,'8 8'],['base',2,'h'],['base',1,'qr'],
  ['s16',1,'16 16 16 16'],['s16',1,'8 16 16'],['s16',1,'16 16 8'],
@@ -689,10 +688,10 @@ function evalTap(){
 }
 
 /* settings */
-$('lv').innerHTML=LEVELS.map((l,i)=>`<button id="lv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('lv').innerHTML=LEVELS.map((l,i)=>`<button id="lv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('')+`<button id="lvC" data-c="1">自訂範圍<small>自己勾選下方的項目</small></button>`;
 $('meters').innerHTML=METERS.map((m,i)=>`<label class="chip"><input type="checkbox" id="m${i}" value="${m}"><span class="num">${m}</span></label>`).join('');
 $('cats').innerHTML=CATS.map(([k,n])=>`<label class="chip"><input type="checkbox" id="c_${k}" value="${k}"><span>${n}</span></label>`).join('');
-function lvMark(){LEVELS.forEach((l,i)=>$('lv'+i).setAttribute('aria-pressed',String(l.bpm===S.bpm&&l.bars===S.bars&&l.m.join()===S.meters.join()&&l.c.join()===S.cats.join())))}
+function lvMark(){LEVELS.forEach((l,i)=>$('lv'+i).setAttribute('aria-pressed',String(l.bpm===S.bpm&&l.bars===S.bars&&l.m.join()===S.meters.join()&&l.c.join()===S.cats.join())));{const any=LEVELS.some((l,i)=>$('lv'+i).getAttribute('aria-pressed')==='true');if(S.custom)LEVELS.forEach((l,i)=>$('lv'+i).setAttribute('aria-pressed','false'));$('lvC').setAttribute('aria-pressed',String(!!S.custom||!any))}}
 function setBeat(){document.documentElement.style.setProperty('--beat',(60/S.bpm).toFixed(3)+'s')}
 function syncUI(){
  METERS.forEach((m,i)=>$('m'+i).checked=S.meters.includes(m));
@@ -702,7 +701,7 @@ function syncUI(){
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
  document.querySelectorAll('[data-m]').forEach(e=>e.hidden=e.dataset.m!==S.mode);
 }
-$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=LEVELS[+b.dataset.i];Object.assign(S,{meters:l.m.slice(),cats:l.c.slice(),bpm:l.bpm,bars:l.bars});cur=null;syncUI();store.set();newQ()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){S.custom=true;$('lvC').setAttribute('aria-pressed','true');LEVELS.forEach((l,i)=>$('lv'+i).setAttribute('aria-pressed','false'));store.set();const r=b.closest('.crow')?.nextElementSibling;r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}S.custom=false;const l=LEVELS[+b.dataset.i];Object.assign(S,{meters:l.m.slice(),cats:l.c.slice(),bpm:l.bpm,bars:l.bars});cur=null;syncUI();store.set();newQ()};
 $('meters').onchange=e=>{const v=METERS.filter((m,i)=>$('m'+i).checked);if(!v.length){e.target.checked=true;return}S.meters=v;cur=null;syncUI();store.set();newQ()};
 $('cats').onchange=()=>{S.cats=ALLC.filter(k=>$('c_'+k).checked);cur=null;syncUI();store.set();newQ()};
 $('bpm').oninput=()=>{S.bpm=+$('bpm').value;$('bpmV').textContent=S.bpm;setBeat();lvMark();$('mTempo').textContent=(cur&&compound(cur.q.meter)?'♩. = ':'♩ = ')+S.bpm;store.set()};
@@ -726,10 +725,9 @@ const DIRS=[['up','旋律上行'],['down','旋律下行'],['harm','和聲（同�
 const INSTS=[['piano','鋼琴'],['strings','弦樂'],['flute','長笛'],['clarinet','單簧管'],['brass','銅管'],['organ','管風琴'],['guitar','撥弦（吉他）'],['sine','純音'],['rand','每題隨機']];
 const RANGES={mid:[55,79],low:[38,64],high:[57,86],wide:[38,86]};
 const ILEVELS=[
- {n:'國中音樂班',d:'八度內（不含三全音），旋律上行，鋼琴',ivs:IN8.filter(x=>x!=='TT'),dirs:['up'],inst:'piano',range:'mid',mix:false},
- {n:'高中音樂班',d:'八度內，上行與下行，鋼琴',ivs:IN8.slice(),dirs:['up','down'],inst:'piano',range:'mid',mix:false},
- {n:'術科檢定',d:'加入和聲音程，音域加寬',ivs:IN8.slice(),dirs:['up','down','harm'],inst:'piano',range:'wide',mix:false},
- {n:'大學主修',d:'含複音程，樂器每題隨機',ivs:IN8.concat(COMP),dirs:['up','down','harm'],inst:'rand',range:'wide',mix:true}];
+ {n:'升國中',d:'八度內（不含三全音），旋律上行，鋼琴',ivs:IN8.filter(x=>x!=='TT'),dirs:['up'],inst:'piano',range:'mid',mix:false},
+ {n:'升高中',d:'八度內，上行與下行，鋼琴',ivs:IN8.slice(),dirs:['up','down'],inst:'piano',range:'mid',mix:false},
+ {n:'升大學',d:'含複音程，樂器每題隨機',ivs:IN8.concat(COMP),dirs:['up','down','harm'],inst:'rand',range:'wide',mix:true}];
 let SI={ivs:IN8.slice(),dirs:['up','down'],inst:'piano',range:'mid',mix:false,ans:'iv'};
 let STI={n:0,ok:0,streak:0};
 const LET='CDEFGAB',PC=[0,2,4,5,7,9,11];
@@ -863,17 +861,17 @@ $('iAns').onclick=e=>{const b=e.target.closest('button');if(!b||ic.done)return;
 $('iNext').onclick=()=>newI(true);
 $('iSkip').onclick=()=>{if(ic)ic.retry=false;newI(true)};
 
-$('ilv').innerHTML=ILEVELS.map((l,i)=>`<button id="ilv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('ilv').innerHTML=ILEVELS.map((l,i)=>`<button id="ilv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('')+`<button id="ilvC" data-c="1">自訂範圍<small>自己勾選下方的項目</small></button>`;
 $('iInst').innerHTML=INSTS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 $('iDirs').innerHTML=DIRS.map(([k,n])=>`<label class="chip"><input type="checkbox" id="d_${k}" value="${k}"><span>${n}</span></label>`).join('');
 $('iIvs').innerHTML=IVS.map(x=>`<label class="chip"><input type="checkbox" id="v_${x.id}" value="${x.id}"><span>${x.n}</span></label>`).join('');
 function syncI(){
  $('am_'+(SI.ans||'iv')).checked=true;$('iInst').value=SI.inst;$('iMix').checked=SI.mix;$('iRange').value=SI.range;
  DIRS.forEach(([k])=>$('d_'+k).checked=SI.dirs.includes(k));IVS.forEach(x=>$('v_'+x.id).checked=SI.ivs.includes(x.id));
- ILEVELS.forEach((l,i)=>$('ilv'+i).setAttribute('aria-pressed',String(l.ivs.join()===SI.ivs.join()&&l.dirs.join()===SI.dirs.join()&&l.inst===SI.inst&&l.range===SI.range&&l.mix===SI.mix)));
+ ILEVELS.forEach((l,i)=>$('ilv'+i).setAttribute('aria-pressed',String(l.ivs.join()===SI.ivs.join()&&l.dirs.join()===SI.dirs.join()&&l.inst===SI.inst&&l.range===SI.range&&l.mix===SI.mix)));{const any=ILEVELS.some((l,i)=>$('ilv'+i).getAttribute('aria-pressed')==='true');if(SI.custom)ILEVELS.forEach((l,i)=>$('ilv'+i).setAttribute('aria-pressed','false'));$('ilvC').setAttribute('aria-pressed',String(!!SI.custom||!any))};
 }
 const iChanged=regen=>{syncI();store.set();if(regen){ic=null;newI(false)}};
-$('ilv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=ILEVELS[+b.dataset.i];SI={ivs:l.ivs.slice(),dirs:l.dirs.slice(),inst:l.inst,range:l.range,mix:l.mix,ans:SI.ans};iChanged(true)};
+$('ilv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){SI.custom=true;$('ilvC').setAttribute('aria-pressed','true');ILEVELS.forEach((l,i)=>$('ilv'+i).setAttribute('aria-pressed','false'));store.set();const r=b.closest('.crow')?.nextElementSibling;r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}SI.custom=false;const l=ILEVELS[+b.dataset.i];SI={ivs:l.ivs.slice(),dirs:l.dirs.slice(),inst:l.inst,range:l.range,mix:l.mix,ans:SI.ans};iChanged(true)};
 document.querySelectorAll('[name=iAnsM]').forEach(r=>r.onchange=()=>{SI.ans=r.value;iChanged(false);if(ic){ic.retry=true;ic.done=false}newI(false)});
 $('iInst').onchange=()=>{SI.inst=$('iInst').value;iChanged(true)};
 $('iMix').onchange=()=>{SI.mix=$('iMix').checked;iChanged(true)};
@@ -946,10 +944,9 @@ const CTI=Object.fromEntries(CT.map(x=>[x.id,x]));
 const INV=['原位','第一轉位','第二轉位','第三轉位'];
 const TRI=['M','m','d','A'],SEV=['D7','M7','m7','h7','d7'];
 const CLEVELS=[
- {n:'國中音樂班',d:'大三、小三和弦，原位',types:['M','m'],invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
- {n:'高中音樂班',d:'四種三和弦，原位',types:TRI.slice(),invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
- {n:'術科檢定',d:'加屬七和弦，含轉位',types:TRI.concat(['D7']),invs:[0,1,2,3],askInv:true,kinds:['arp','blk'],inst:'piano',range:'mid'},
- {n:'大學主修',d:'九種和弦、全部轉位、隨機音色',types:TRI.concat(SEV),invs:[0,1,2,3],askInv:true,kinds:['arp','blk'],inst:'rand',range:'wide'}];
+ {n:'升國中',d:'大三、小三和弦，原位',types:['M','m'],invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
+ {n:'升高中',d:'四種三和弦，原位',types:TRI.slice(),invs:[0],askInv:false,kinds:['arp','blk'],inst:'piano',range:'mid'},
+ {n:'升大學',d:'九種和弦、全部轉位、隨機音色',types:TRI.concat(SEV),invs:[0,1,2,3],askInv:true,kinds:['arp','blk'],inst:'rand',range:'wide'}];
 let SCH={kinds:['arp','blk'],ans:'name',types:TRI.slice(),invs:[0],askInv:false,inst:'piano',range:'mid'};
 let STC={n:0,ok:0,streak:0};
 const accS=a=>a>0?'♯'.repeat(a):a<0?'♭'.repeat(-a):'';
@@ -1083,7 +1080,7 @@ $('cOk').onclick=()=>{
 $('cNext').onclick=()=>newC(true);
 $('cSkip').onclick=()=>{if(cc)cc.retry=false;newC(true)};
 
-$('clv').innerHTML=CLEVELS.map((l,i)=>`<button id="clv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('clv').innerHTML=CLEVELS.map((l,i)=>`<button id="clv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('')+`<button id="clvC" data-c="1">自訂範圍<small>自己勾選下方的項目</small></button>`;
 $('cInst').innerHTML=INSTS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 $('cTypes').innerHTML=CT.map(x=>`<label class="chip"><input type="checkbox" id="ct_${x.id}" value="${x.id}"><span>${x.n}</span></label>`).join('');
 $('cInvs').innerHTML=INV.map((n,i)=>`<label class="chip"><input type="checkbox" id="cv_${i}" value="${i}"><span>${n}</span></label>`).join('');
@@ -1091,10 +1088,10 @@ function syncC(){
  ['arp','blk'].forEach(k=>$('k_'+k).checked=SCH.kinds.includes(k));$('ca_'+SCH.ans).checked=true;
  CT.forEach(x=>$('ct_'+x.id).checked=SCH.types.includes(x.id));INV.forEach((n,i)=>$('cv_'+i).checked=SCH.invs.includes(i));
  $('cAskInv').checked=SCH.askInv;$('cInst').value=SCH.inst;$('cRange').value=SCH.range;
- CLEVELS.forEach((l,i)=>$('clv'+i).setAttribute('aria-pressed',String(l.types.join()===SCH.types.join()&&l.invs.join()===SCH.invs.join()&&l.askInv===SCH.askInv&&l.inst===SCH.inst&&l.range===SCH.range&&l.kinds.join()===SCH.kinds.join())));
+ CLEVELS.forEach((l,i)=>$('clv'+i).setAttribute('aria-pressed',String(l.types.join()===SCH.types.join()&&l.invs.join()===SCH.invs.join()&&l.askInv===SCH.askInv&&l.inst===SCH.inst&&l.range===SCH.range&&l.kinds.join()===SCH.kinds.join())));{const any=CLEVELS.some((l,i)=>$('clv'+i).getAttribute('aria-pressed')==='true');if(SCH.custom)CLEVELS.forEach((l,i)=>$('clv'+i).setAttribute('aria-pressed','false'));$('clvC').setAttribute('aria-pressed',String(!!SCH.custom||!any))};
 }
 const cChanged=()=>{syncC();store.set();cc=null;newC(false)};
-$('clv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=CLEVELS[+b.dataset.i];SCH={...SCH,types:l.types.slice(),invs:l.invs.slice(),askInv:l.askInv,kinds:l.kinds.slice(),inst:l.inst,range:l.range};cChanged()};
+$('clv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){SCH.custom=true;$('clvC').setAttribute('aria-pressed','true');CLEVELS.forEach((l,i)=>$('clv'+i).setAttribute('aria-pressed','false'));store.set();const r=b.closest('.crow')?.nextElementSibling;r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}SCH.custom=false;const l=CLEVELS[+b.dataset.i];SCH={...SCH,types:l.types.slice(),invs:l.invs.slice(),askInv:l.askInv,kinds:l.kinds.slice(),inst:l.inst,range:l.range};cChanged()};
 ['k_arp','k_blk'].forEach(id=>$(id).onchange=e=>{const v=['arp','blk'].filter(k=>$('k_'+k).checked);if(!v.length){e.target.checked=true;return}SCH.kinds=v;cChanged()});
 document.querySelectorAll('[name=cAnsM]').forEach(r=>r.onchange=()=>{SCH.ans=r.value;syncC();store.set();if(cc){cc.retry=true;cc.done=false}newC(false)});
 $('cTypes').onchange=e=>{const v=CT.map(x=>x.id).filter(k=>$('ct_'+k).checked);if(v.length<2){e.target.checked=true;return}SCH.types=v;cChanged()};
@@ -1112,10 +1109,9 @@ const SKI=Object.fromEntries(SKEYS.map(k=>[k.spec,k]));
 const SMETERS=['2/4','3/4','4/4','6/8'];
 const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10];
 const SLEVELS=[
- {n:'國中音樂班',d:'C、G、F 大調，級進為主，簡單節奏',keys:['C','G','F'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
- {n:'高中音樂班',d:'C、G、F 大調與 a 小調，級進為主',keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
- {n:'術科檢定',d:'兩個升降記號內，含 6/8 與四五度跳進',keys:['C','G','D','F','Bb','Am','Em','Dm'],meters:SMETERS.slice(),leap:2,rhy:2,chrom:false,bars:4},
- {n:'大學主修',d:'四個升降記號內，大跳與變化音',keys:SKEYS.map(k=>k.spec),meters:SMETERS.slice(),leap:3,rhy:2,chrom:true,bars:4}];
+ {n:'升國中',d:'C、G、F 大調，級進為主，簡單節奏',keys:['C','G','F'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
+ {n:'升高中',d:'C、G、F 大調與 a 小調，級進為主',keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2},
+ {n:'升大學',d:'四個升降記號內，大跳與變化音',keys:SKEYS.map(k=>k.spec),meters:SMETERS.slice(),leap:3,rhy:2,chrom:true,bars:4}];
 let SS={atonal:false,tol:'normal',oct:true,micMetro:false,keys:['C','G','F','Am'],meters:['2/4','3/4','4/4'],leap:1,rhy:1,chrom:false,bars:2,clef:'treble',give:'chord',sol:'mov',inst:'piano',bpm:72};
 let STS={n:0,ok:0,streak:0};
 const SRANGE={treble:[57,77],bass:[40,62]};
@@ -1348,7 +1344,7 @@ $('sMicMetro').onchange=()=>{SS.micMetro=$('sMicMetro').checked;store.set()};
 
 $('sNext').onclick=newS;$('sSkip').onclick=()=>{if(sc)sc.retry=false;newS()};
 
-$('slv').innerHTML=SLEVELS.map((l,i)=>`<button id="slv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('slv').innerHTML=SLEVELS.map((l,i)=>`<button id="slv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('')+`<button id="slvC" data-c="1">自訂範圍<small>自己勾選下方的項目</small></button>`;
 $('sKeys').innerHTML=SKEYS.map(k=>`<label class="chip"><input type="checkbox" id="sk_${k.spec.replace('#','s')}" value="${k.spec}"><span>${k.n}</span></label>`).join('');
 $('sMeters').innerHTML=SMETERS.map((m,i)=>`<label class="chip"><input type="checkbox" id="sm${i}" value="${m}"><span class="num">${m}</span></label>`).join('');
 $('sInst').innerHTML=INSTS.slice(0,8).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
@@ -1356,10 +1352,10 @@ const skid=s=>'sk_'+s.replace('#','s');
 function syncS(){
  $('sb_'+SS.bars).checked=true;SKEYS.forEach(k=>$(skid(k.spec)).checked=SS.keys.includes(k.spec));SMETERS.forEach((m,i)=>$('sm'+i).checked=SS.meters.includes(m));
  $('sAton').checked=!!SS.atonal;$('sKeys').style.opacity=SS.atonal?.4:1;$('sTol').value=SS.tol||'normal';$('sOct').checked=SS.oct!==false;$('sMicMetro').checked=!!SS.micMetro;$('sLeap').value=SS.leap;$('sRhy').value=SS.rhy;$('sChrom').checked=SS.chrom;$('sClef').value=SS.clef;$('sGive').value=SS.give;$('sSol').value=SS.sol;$('sInst').value=SS.inst==='rand'?'piano':SS.inst;$('sBpm').value=SS.bpm;$('sBpmV').textContent=SS.bpm;
- SLEVELS.forEach((l,i)=>$('slv'+i).setAttribute('aria-pressed',String(l.keys.join()===SS.keys.join()&&l.meters.join()===SS.meters.join()&&l.leap===SS.leap&&l.rhy===SS.rhy&&l.chrom===SS.chrom&&l.bars===SS.bars)));
+ SLEVELS.forEach((l,i)=>$('slv'+i).setAttribute('aria-pressed',String(l.keys.join()===SS.keys.join()&&l.meters.join()===SS.meters.join()&&l.leap===SS.leap&&l.rhy===SS.rhy&&l.chrom===SS.chrom&&l.bars===SS.bars)));{const any=SLEVELS.some((l,i)=>$('slv'+i).getAttribute('aria-pressed')==='true');if(SS.custom)SLEVELS.forEach((l,i)=>$('slv'+i).setAttribute('aria-pressed','false'));$('slvC').setAttribute('aria-pressed',String(!!SS.custom||!any))};
 }
 const sChanged=regen=>{syncS();store.set();if(regen){sc=null;newS()}};
-$('slv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=SLEVELS[+b.dataset.i];Object.assign(SS,{keys:l.keys.slice(),meters:l.meters.slice(),leap:l.leap,rhy:l.rhy,chrom:l.chrom,bars:l.bars});sChanged(true)};
+$('slv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){SS.custom=true;$('slvC').setAttribute('aria-pressed','true');SLEVELS.forEach((l,i)=>$('slv'+i).setAttribute('aria-pressed','false'));store.set();const r=b.closest('.crow')?.nextElementSibling;r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}SS.custom=false;const l=SLEVELS[+b.dataset.i];Object.assign(SS,{keys:l.keys.slice(),meters:l.meters.slice(),leap:l.leap,rhy:l.rhy,chrom:l.chrom,bars:l.bars});sChanged(true)};
 document.querySelectorAll('[name=sBars]').forEach(r=>r.onchange=()=>{SS.bars=+r.value;sChanged(true)});
 $('sKeys').onchange=e=>{const v=SKEYS.map(k=>k.spec).filter(s=>$(skid(s)).checked);if(!v.length){e.target.checked=true;return}SS.keys=v;sChanged(true)};
 $('sMeters').onchange=e=>{const v=SMETERS.filter((m,i)=>$('sm'+i).checked);if(!v.length){e.target.checked=true;return}SS.meters=v;sChanged(true)};
@@ -1541,10 +1537,9 @@ const TSYM=[
 ].map(([id,lv,n,m])=>({id:'s_'+id,k:id,lv,n,m}));
 const TTYPES=[['t2m','看術語選意思'],['m2t','看意思選術語'],['sym','記號辨識'],['spd','速度快慢比較']];
 const TLEVELS=[
- {n:'國中音樂班',d:'最常用的速度、力度、表情術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','form'],types:['t2m','m2t','sym','spd']},
- {n:'高中音樂班',d:'常用義大利文術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
- {n:'術科檢定',d:'加入較少見的術語與裝飾音',lvl:2,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
- {n:'大學主修',d:'全部，含德、法文術語',lvl:3,cats:TCATS.map(c=>c[0]),types:['t2m','m2t','sym','spd']}];
+ {n:'升國中',d:'最常用的速度、力度、表情術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','form'],types:['t2m','m2t','sym','spd']},
+ {n:'升高中',d:'常用義大利文術語與記號',lvl:1,cats:['tempo','tchg','dyn','expr','mod','tech','form'],types:['t2m','m2t','sym','spd']},
+ {n:'升大學',d:'全部，含德、法文術語',lvl:3,cats:TCATS.map(c=>c[0]),types:['t2m','m2t','sym','spd']}];
 let STM={say:true,lvl:1,cats:TLEVELS[0].cats.slice(),types:['t2m','m2t','sym','spd'],rev:false};
 let STT={n:0,ok:0,streak:0,wrong:{}};
 const badSym=new Set();
@@ -1664,17 +1659,17 @@ $('tOpts').onclick=e=>{const b=e.target.closest('button');if(!b||tc.done)return;
  if(!ok)I.scrollIntoView({behavior:'smooth',block:'nearest'});
  const n=$('tNext');n.hidden=false;n.textContent=ok?'下一題':'再挑戰同一題';n.focus({preventScroll:true})};
 $('tNext').onclick=newT;$('tSkip').onclick=()=>{if(tc)tc.retry=false;newT()};
-$('tlv').innerHTML=TLEVELS.map((l,i)=>`<button id="tlv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('');
+$('tlv').innerHTML=TLEVELS.map((l,i)=>`<button id="tlv${i}" data-i="${i}">${l.n}<small>${l.d}</small></button>`).join('')+`<button id="tlvC" data-c="1">自訂範圍<small>自己勾選下方的項目</small></button>`;
 $('tTypes').innerHTML=TTYPES.map(([k,n])=>`<label class="chip"><input type="checkbox" id="tt_${k}" value="${k}"><span>${n}</span></label>`).join('');
 $('tCats').innerHTML=TCATS.map(([k,n])=>`<label class="chip"><input type="checkbox" id="tc_${k}" value="${k}"><span>${n}</span></label>`).join('');
 function syncT(){
  TTYPES.forEach(([k])=>$('tt_'+k).checked=STM.types.includes(k));TCATS.forEach(([k])=>$('tc_'+k).checked=STM.cats.includes(k));
  $('tLvl').value=STM.lvl;$('tSay').checked=STM.say!==false;$('tRev').checked=STM.rev;
- TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed',String(l.lvl===STM.lvl&&l.cats.join()===STM.cats.join()&&l.types.join()===STM.types.join())));
+ TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed',String(l.lvl===STM.lvl&&l.cats.join()===STM.cats.join()&&l.types.join()===STM.types.join())));{const any=TLEVELS.some((l,i)=>$('tlv'+i).getAttribute('aria-pressed')==='true');if(STM.custom)TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed','false'));$('tlvC').setAttribute('aria-pressed',String(!!STM.custom||!any))};
  $('tRevL').textContent=`只複習答錯過的（${Object.keys(STT.wrong).length} 題）`;
 }
 const tChanged=()=>{syncT();store.set();tc=null;newT()};
-$('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=TLEVELS[+b.dataset.i];Object.assign(STM,{lvl:l.lvl,cats:l.cats.slice(),types:l.types.slice()});tChanged()};
+$('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){STM.custom=true;$('tlvC').setAttribute('aria-pressed','true');TLEVELS.forEach((l,i)=>$('tlv'+i).setAttribute('aria-pressed','false'));store.set();const r=b.closest('.crow')?.nextElementSibling;r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}STM.custom=false;const l=TLEVELS[+b.dataset.i];Object.assign(STM,{lvl:l.lvl,cats:l.cats.slice(),types:l.types.slice()});tChanged()};
 $('tTypes').onchange=e=>{const v=TTYPES.map(x=>x[0]).filter(k=>$('tt_'+k).checked);if(!v.length){e.target.checked=true;return}STM.types=v;tChanged()};
 $('tCats').onchange=e=>{const v=TCATS.map(x=>x[0]).filter(k=>$('tc_'+k).checked);if(!v.length){e.target.checked=true;return}STM.cats=v;tChanged()};
 $('tLvl').onchange=()=>{STM.lvl=+$('tLvl').value;tChanged()};
